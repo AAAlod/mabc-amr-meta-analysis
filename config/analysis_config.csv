@@ -1,0 +1,24 @@
+key,value,description
+lock_version,1.0.0,Expected locked database version
+locked_xlsx,input/Supplementary_file_2_Revised.xlsx,Supplementary file 2 supplied with the revised manuscript
+locked_xlsx_sha256,ca49f2640e03e29ec683c1934df3863c0e84b15eb3a5e0e810cf01a0af7d01d1,SHA-256 of Supplementary file 2
+expected_endpoints,2603,Locked endpoint identity count
+expected_publications,189,Publication mapping count
+expected_study_records,188,Canonical study record count
+expected_cohorts,376,Unique cohort ID count
+expected_related_report_clusters,170,Unique related-report cluster count
+random_seed,20260919,Seed for any future stochastic procedures
+run_full_analysis,TRUE,Run the analysis after input validation
+minimum_independent_studies_for_pooling,5,Minimum independent study records for a pooled model
+minimum_meta_regression_studies,10,Minimum independent studies for a one-moderator model
+minimum_studies_per_category,4,Minimum studies per categorical moderator level
+primary_temporal_variable,sampling_midpoint,Sampling-period midpoint for the reported temporal model
+clarithromycin_primary_early,D3-D5,Primary early-reading definition; D7 is excluded
+clarithromycin_early_sensitivity,D3_or_72h,D3 and explicitly reported 72-hour readings only
+clarithromycin_extended,D14,D21 remains descriptive
+recent_clsi_versions,M24_3rd_ed_2018_or_later,Includes 2018 M24/M62 and subsequent M24S; M24-A2 2011 and earlier are older CLSI
+primary_model,binomial_normal_multilevel_GLMM,No continuity correction
+legacy_model,multilevel_logit_REML_CR2,Sensitivity only
+freeman_tukey,auxiliary_only,Not a primary estimator
+software_license,MIT,License for public analysis code
+derived_data_license,NOT_PUBLIC_BEFORE_PUBLICATION,Analysis input is supplied for peer review only until publication

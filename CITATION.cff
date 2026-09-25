@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this analysis code, please cite the associated article; add the final journal citation when available."
+title: "Analysis code for a systematic review and multilevel meta-analysis of antimicrobial resistance in clinical Mycobacterium abscessus complex isolates"
+type: software
+authors:
+  - name: "MABC AMR Meta-analysis Contributors"
+repository-code: "https://github.com/AAAlod/mabc-amr-meta-analysis"
+license: MIT
+license-url: "https://github.com/AAAlod/mabc-amr-meta-analysis/blob/main/LICENSE"
