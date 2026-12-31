@@ -1,32 +1,41 @@
-# MABC antimicrobial resistance meta-analysis code
+# Antimicrobial resistance in clinical Mycobacterium abscessus complex isolates
 
-This repository contains the R analysis and figure-generation code for the systematic review submitted to the *Journal of Global Antimicrobial Resistance*. It contains no study-level or endpoint-level data. The required input is Supplementary file 2 submitted with the revised article.
+This repository contains the scripts for the second revision of the systematic review and multilevel meta-analysis. The study data are supplied separately in Supplementary file 2.
 
 ## Software
 
-The validated workflow used R 4.6.1 on Windows. Principal package versions were `lme4` 2.0-1, `metafor` 5.0-1, `clubSandwich` 0.7.0, `meta` 8.5-0, `dplyr` 1.2.1, `readxl` 1.4.5, and `openxlsx` 4.2.8.1. `R/00_setup.R` lists all R packages. The optional figure scripts use Python with `openpyxl` and `Pillow`.
+Install R with dplyr, lme4, metafor and digest. Make Rscript available on PATH or set RSCRIPT to its full path. Use Python 3.12 without optimization flags. The input workbook must match the SHA-256 digest in `input.sha256`. Saving the file in Excel may change its digest.
 
-## Input supplied to reviewers
+## Execution
 
-Download Supplementary file 2 from the revised submission and save it as `input/Supplementary_file_2_Revised.xlsx` in this repository. This is the only data file required. The `input/` directory is excluded from Git. The script checks the file's SHA-256 before analysis. The workbook contains the analysis-ready `Analysis_Endpoints` and `Study_Covariates` sheets alongside the reviewer-facing data and result sheets. It contains 2,603 endpoint records, 189 publications and 188 study records.
+Place the original workbook in the parent directory and run this command from the code directory.
 
-## Run order
+    python run.py ../Supplementary_file_2_Revised.xlsx results
 
-From the repository root, install the packages listed in `R/00_setup.R`, then run:
+The output directory must be new. The optional --figures flag additionally uses Pillow and Arial fonts (or set DEJAVU=1 for DejaVu Sans with its Bold and Oblique variants). It regenerates statistical graphics, including the study selection diagram.
 
-```r
-source("run_analysis.R")
-source("run_targeted_extension_repair_20260920.R")
-```
+Reference environment for the statistical analysis: R 4.6.1, lme4 2.0-6, Matrix 1.7-5, metafor 5.0-1, dplyr 1.2.1 and digest 0.6.39 on Windows. Package versions and optimizer implementations may affect the handling of near-zero variance components. Check sessionInfo.txt if the run differs.
 
-The scripts create `output/`, `tables/`, `logs/`, and `figures/` locally. They do not download input data. The targeted entry point invokes the base extension and applies the documented result-row fallback. The model, inclusion rules, sensitivity definitions and parameters are unchanged from the validated analysis.
+## Input and analysis workflow
 
-To check Supplementary file 2 before the full run, use `Rscript tests/test_supplement_input_schema.R` and `python tests/test_locked_payload.py`. The static code test `python tests/test_static_requirements.py` requires no data.
+run.py checks the workbook against input.sha256. workbook.py extracts stored values from the fixed worksheet layout with the Python standard library. Analysis_Endpoints contains eligible data. Candidate_results also includes observations used only in alternative scenarios or retained solely for audit. The analysis uses the recorded eligibility flags, matched-reading restrictions, overlap pairs and alternative counts. Historical input and R1 crosswalks are for reference.
 
-## Methods represented in the code
+reproduce.R recalculates sampling midpoints and runs models.R, 03_primary_glmm.R, 06_subspecies.R and extended.R. Model fitting uses the input observations. Reference sheets are used for checks. The run verifies model membership, selected structure, estimates, uncertainty intervals, heterogeneity and moderator outputs. summaries.py computes category coverage and the descriptive study-level reading comparison. Missing values remain missing. Failed models have no reported estimate. optimizer_checks.csv records optimizer diagnostics for successful model paths. Two exploratory site fits (site_CIP and site_SXT) are expected to be unavailable. Other changes in the failure set stop verification.
 
-Primary proportions use binomial-normal multilevel GLMMs with related-report cluster and cohort random intercepts where supported. Complete S/I/R categories are analyzed separately. The code includes clarithromycin reading-time and subspecies analyses, sensitivity restrictions, sampling-midpoint and *massiliense*-composition moderators, and country-level summaries of published evidence. The AMK unclear-breakpoint group is descriptive only. The restricted subspecies analysis excludes identification by rpoB, hsp65 or erm(41) alone.
+The Scenario_ID field fixes analysis codes independently of bibliographic display numbers. Source_publications and Canonical_Study_ID determine each observation’s links. Ref_display is used for figure labels only.
 
-## Citation and license
+## Outputs
 
-The code is licensed under MIT (`LICENSE`). Cite the associated manuscript; the final journal citation will be added after publication. Supplementary file 2 is provided to editors and reviewers with the revised submission and is not included in this repository before publication.
+- estimates.csv reports eligible and fitted counts. R_or_events changes with the outcome. k denotes fitted results. n_independent_studies counts study identifiers without asserting independence of individual isolates. model_ids.csv records the actual analysis sets. Alternative_counts.csv contains scenario-specific substitutions.
+- Main, category, timed and identification-restricted analyses correspond to the workbook synthesis sheets. For the separate category models use the drug code followed by _S, _I, _R or _NS. full_ indicates the initial eligible set and matched_ the subset used for comparison with multinomial.csv. The separate models estimate typical-cohort proportions for individual categories. Their estimates need not sum to one.
+- Early selects the latest eligible reading on days 3–5. Strict selects day 3. D14 denotes final classification by day 14. See decisions.R for full-sample institution clustering and alternative definitions.
+- regression.csv contains six exploratory moderator tests with Holm adjustment. composition_equal_N.csv is a separate sensitivity check. Paired summaries use aggregate data. They do not identify transitions of individual isolates.
+
+## Reproducibility and scope
+
+The workbook and the code must come from the same release. The string in the check column of paired_candidates.csv describes the aggregate match. The comparison uses aggregate results matched by study, cohort, population and denominator. Matching cannot verify the identity of individual isolates. The check column is descriptive and has no role in fitting or selection.
+
+The MIT license applies to code. The manuscript and accompanying data are separate from this repository.
+
+
+The four-center restrictions exclude Zhongshan Hospital. hospital_ additionally includes that hospital, retaining the original grouping elsewhere. since2013_ is a publication-year filter. CLSI2018_ uses reported guideline editions. Annual and combined187_ scenarios sum disjoint strata as specified in decisions.R. A site grouping may reduce to a cohort-only model. Check Model before interpreting a site effect.
