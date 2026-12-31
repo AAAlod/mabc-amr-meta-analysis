@@ -1,0 +1,11 @@
+suppressPackageStartupMessages({library(dplyr);library(lme4);library(metafor)})
+source('03_primary_glmm.R')
+source('06_subspecies.R')
+check_packages=function(pkgs)stopifnot(all(vapply(pkgs,requireNamespace,logical(1),quietly=TRUE)))
+
+count_distinct_countries=function(x)n_distinct(x)
+CONFIG=list(minimum_independent_studies_for_pooling=5,locked_xlsx_sha256=readLines('input.sha256',warn=FALSE)[1])
+rd=function(f) read.csv(paste0(f,'.csv'),fileEncoding='UTF-8-BOM',stringsAsFactors=FALSE,na.strings=c('','NA'))
+wr=function(x,f)write.csv(x,paste0(f,'.csv'),fileEncoding='UTF-8',row.names=FALSE,na='')
+outcomes=c(R='resistant',I='intermediate',S='susceptible',NS='nonsusceptible')
+cols=c('k_endpoints','R_or_events','N_tested','Pooled_estimate','CI_lower','CI_upper','PI_lower','PI_upper')
